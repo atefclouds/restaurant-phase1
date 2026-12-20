@@ -240,3 +240,27 @@
   outline: 3px solid #214b36;
   outline-offset: 3px;
 }
+
+.addToCartButton {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: #556b2f;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.addToCartButton:hover {
+  background-color: #3e5022;
+}
+
+.addToCartButton:focus-visible {
+  outline: 2px solid #556b2f;
+  outline-offset: 3px;
+}

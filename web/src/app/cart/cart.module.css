@@ -1,0 +1,56 @@
+﻿.page {
+  max-width: 1000px;
+  min-height: 65vh;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.page h1 {
+  color: #556b2f;
+  font-size: 32px;
+  margin-bottom: 24px;
+}
+
+.page article {
+  background: #f8f7f2;
+  color: #242820;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.page h2 {
+  margin-bottom: 12px;
+}
+
+.page p {
+  margin: 12px 0;
+}
+
+.page button {
+  background: #556b2f;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin: 8px;
+  cursor: pointer;
+}
+
+.page button:hover {
+  background: #3e5022;
+}
+
+.page button:focus-visible {
+  outline: 2px solid #556b2f;
+  outline-offset: 3px;
+}
+
+.page a {
+  display: inline-block;
+  color: #556b2f;
+  font-weight: 600;
+  margin-top: 16px;
+  text-decoration: underline;
+}
