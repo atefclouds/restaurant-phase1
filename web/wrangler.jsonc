@@ -9,5 +9,13 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "olive-table-db",
+      "database_id": "bdd0cc54-229d-4cf3-a84a-ded13dba86a6",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

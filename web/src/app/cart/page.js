@@ -71,6 +71,11 @@ export default function CartPage() {
 
           <h2>Total: {total} EGP</h2>
 
+<Link href="/checkout">
+  Proceed to Checkout
+</Link>
+
+
           <Link href="/#menu">Continue Shopping</Link>
         </>
       )}

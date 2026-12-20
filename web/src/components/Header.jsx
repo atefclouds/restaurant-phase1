@@ -46,9 +46,13 @@ export default function Header() {
           {isLoaded && (
             isSignedIn ? (
               <>
-                <Link href="/account" onClick={closeMenu}>
-                  My account
-                </Link>
+                <Link href="/orders" onClick={closeMenu}>
+  My Orders
+</Link>
+
+<Link href="/account" onClick={closeMenu}>
+  My account
+</Link>
 
                 <SignOutButton redirectUrl="/">
                   <button

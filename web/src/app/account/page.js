@@ -79,7 +79,9 @@ async function AccountDetails() {
           </button>
         </SignOutButton>
 
-        <Link href="/#menu">Back to menu</Link>
+        <Link href="/orders">My Orders</Link>
+
+<Link href="/#menu">Back to menu</Link>
       </div>
     </section>
   );
