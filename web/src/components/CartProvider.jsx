@@ -1,86 +1,25 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-} from "react";
-
-import {
-  addToCart,
-  removeFromCart,
-  updateQuantity,
-  getCartTotal,
-  getCartCount,
-} from "@/lib/cart.mjs";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import { createCartStore } from "@/lib/cart-store.mjs";
+import { addToCart, removeFromCart, updateQuantity, getCartTotal, getCartCount } from "@/lib/cart.mjs";
 
 const CartContext = createContext(null);
-const STORAGE_KEY = "olive-table-cart";
+const store = createCartStore();
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-
-      if (saved) {
-        const items = JSON.parse(saved);
-
-        if (Array.isArray(items)) {
-          setCart(items);
-        }
-      }
-    } catch {
-      console.error("Could not load cart.");
-    } finally {
-      setLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (loaded) {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(cart)
-        );
-      } catch {
-        console.error("Could not save cart.");
-      }
-    }
-  }, [cart, loaded]);
-
-  const addItem = (dish) => {
-    setCart((current) => addToCart(current, dish));
-  };
-
-  const removeItem = (id) => {
-    setCart((current) => removeFromCart(current, id));
-  };
-
-  const changeQuantity = (id, quantity) => {
-    setCart((current) =>
-      updateQuantity(current, id, quantity)
-    );
-  };
-
-  const clearCart = () => setCart([]);
+  const cart = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
 
   return (
-    <CartContext.Provider
-      value={{
-        cart,
-        addItem,
-        removeItem,
-        changeQuantity,
-        clearCart,
-        total: getCartTotal(cart),
-        count: getCartCount(cart),
-      }}
-    >
+    <CartContext.Provider value={{
+      cart,
+      addItem: dish => store.update(current => addToCart(current, dish)),
+      removeItem: id => store.update(current => removeFromCart(current, id)),
+      changeQuantity: (id, quantity) => store.update(current => updateQuantity(current, id, quantity)),
+      clearCart: () => store.update(() => []),
+      total: getCartTotal(cart),
+      count: getCartCount(cart),
+    }}>
       {children}
     </CartContext.Provider>
   );
@@ -88,12 +27,6 @@ export function CartProvider({ children }) {
 
 export function useCart() {
   const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error(
-      "useCart must be used within CartProvider"
-    );
-  }
-
+  if (!context) throw new Error("useCart must be used within CartProvider");
   return context;
 }

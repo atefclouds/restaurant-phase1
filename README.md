@@ -1,8 +1,8 @@
-# Olive Table - Restaurant Phase 1
+# Olive Table Restaurant
 
 CSCI313 Software Engineering: a working restaurant menu and authenticated account demo.
 
-**Team discussion:** 30 November 2026, 12:30 PM, Africa/Cairo.
+Phase 2 work is in progress. Live deployment is not configured yet.
 
 ## Project management
 
@@ -10,6 +10,9 @@ CSCI313 Software Engineering: a working restaurant menu and authenticated accoun
 - [Task schedule, priorities, and estimates](https://github.com/users/atefclouds/projects/3/views/1)
 - [Phase 1 milestone](https://github.com/yassine-exe/restaurant-phase1/milestone/1)
 - [Requirements](docs/requirements.md)
+- [Phase 2 work plan](docs/phase2/plan.md)
+- [Cart rules and checks](docs/phase2/cart.md)
+- [Phase 2 milestone](https://github.com/atefclouds/restaurant-phase1/milestone/2)
 
 ## Implemented features
 
@@ -18,6 +21,7 @@ CSCI313 Software Engineering: a working restaurant menu and authenticated accoun
 - Responsive navigation and a mobile menu.
 - Contact footer with phone/email links and opening hours.
 - Sign-up, sign-in, sign-out, and an account page protected by a server-side session check.
+- Shopping cart with add/remove, quantities, totals, header count and browser storage.
 
 Menu prices, contact details, and opening hours are sample data for the demo.
 
@@ -36,10 +40,20 @@ Menu prices, contact details, and opening hours are sample data for the demo.
 Use Node.js 24 and Git. The following commands are for Windows PowerShell:
 
 ```powershell
-git clone https://github.com/yassine-exe/restaurant-phase1.git
+git clone https://github.com/atefclouds/restaurant-phase1.git
 cd restaurant-phase1/web
 npm.cmd ci
 ```
+Create `web/.env.local` with the team development authentication configuration:
+
+```env
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+CLERK_SECRET_KEY=YOUR_SECRET_KEY
+```
+
+Get the values privately from the team lead. This file is ignored by Git.
+Keep actual keys out of commits and issues.
+
 Start the application from the `web` folder:
 
 ```powershell
@@ -53,11 +67,16 @@ Open the `Local` URL printed by the server. Authentication requires internet acc
 From the `web` folder:
 
 ```powershell
+npm.cmd run lint
 npm.cmd test
 npm.cmd run build
 ```
 
-The seven automated tests cover menu search. GitHub Actions installs dependencies, runs the tests, and builds the app on pushes and pull requests. The build obtains `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from a repository Actions secret; the backend secret key is not required for the CI build.
+The tests cover menu search, cart helpers and safe cart storage. GitHub Actions installs dependencies, runs lint and all tests, and builds the app on pushes and pull requests. The build obtains `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from a repository Actions secret; the backend secret key is not required for the CI build.
+
+## Live application
+
+Not deployed yet. Add the direct public URL here after deployment and a live smoke test. The current workflow checks code; it does not deploy.
 
 ## Demonstration checklist
 

@@ -1,4 +1,4 @@
-﻿.page {
+.page {
   max-width: 1000px;
   min-height: 65vh;
   margin: 0 auto;
@@ -53,4 +53,9 @@
   font-weight: 600;
   margin-top: 16px;
   text-decoration: underline;
+}
+
+.page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

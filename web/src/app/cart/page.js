@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import styles from "./cart.module.css";
 import { useCart } from "@/components/CartProvider";
+import { MAX_CART_QUANTITY } from "@/lib/cart.mjs";
 
 export default function CartPage() {
   const {
@@ -47,6 +48,7 @@ export default function CartPage() {
               <button
                 type="button"
                 aria-label={`Increase ${item.name} quantity`}
+                disabled={item.quantity >= MAX_CART_QUANTITY}
                 onClick={() =>
                   changeQuantity(item.id, item.quantity + 1)
                 }
