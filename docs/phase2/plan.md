@@ -7,7 +7,22 @@ This is a work plan. Planned features are not marked as finished.
 - Phase 1 menu, search, type filter and sign-in exist.
 - Atef added the cart in issue #19 and PR #20.
 - Cart checks and lint fixes are on `fix/phase2-cart-checks`.
+- The fixes are proposed in [PR 22](https://github.com/atefclouds/restaurant-phase1/pull/22), linked to issue 21.
 - No live app URL has been verified yet.
+
+## Backlog links
+
+All the following issues are assigned and linked to the Phase 2 milestone.
+Adding them to the Project board remains a separate task; the current automation
+credential does not have Project write scope.
+
+| Owner | Work |
+| --- | --- |
+| Yassin | [Price sort 23](https://github.com/atefclouds/restaurant-phase1/issues/23), [Price range 24](https://github.com/atefclouds/restaurant-phase1/issues/24) |
+| Hogan | [Dish details 25](https://github.com/atefclouds/restaurant-phase1/issues/25), [Diet filter 26](https://github.com/atefclouds/restaurant-phase1/issues/26) |
+| Mohab | [Favorites 27](https://github.com/atefclouds/restaurant-phase1/issues/27), [Compare 28](https://github.com/atefclouds/restaurant-phase1/issues/28) |
+| Adham | [Booking form 29](https://github.com/atefclouds/restaurant-phase1/issues/29), [My bookings 30](https://github.com/atefclouds/restaurant-phase1/issues/30) |
+| Atef | [Cart 19](https://github.com/atefclouds/restaurant-phase1/issues/19), [Checkout and orders 31](https://github.com/atefclouds/restaurant-phase1/issues/31), [Data and API 32](https://github.com/atefclouds/restaurant-phase1/issues/32), [Docs 33](https://github.com/atefclouds/restaurant-phase1/issues/33), [Deployment 34](https://github.com/atefclouds/restaurant-phase1/issues/34) |
 
 ## Small features for each member
 
