@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { SignOutButton, useUser } from "@clerk/nextjs";
 import styles from "./Header.module.css";
@@ -15,9 +16,9 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.container}>
-        <a href="/#home" className={styles.brand} onClick={closeMenu}>
+        <Link href="/#home" className={styles.brand} onClick={closeMenu}>
           Olive Table
-        </a>
+        </Link>
 
         <button
           type="button"
@@ -37,17 +38,17 @@ export default function Header() {
           }`}
           aria-label="Main navigation"
         >
-          <a href="/#home" onClick={closeMenu}>Home</a>
-          <a href="/#menu" onClick={closeMenu}>Menu</a>
-          <a href="/#contact" onClick={closeMenu}>Contact</a>
-          <a href="/cart" onClick={closeMenu}>Cart ({count})</a>
+          <Link href="/#home" onClick={closeMenu}>Home</Link>
+          <Link href="/#menu" onClick={closeMenu}>Menu</Link>
+          <Link href="/#contact" onClick={closeMenu}>Contact</Link>
+          <Link href="/cart" onClick={closeMenu}>Cart ({count})</Link>
 
           {isLoaded && (
             isSignedIn ? (
               <>
-                <a href="/account" onClick={closeMenu}>
+                <Link href="/account" onClick={closeMenu}>
                   My account
-                </a>
+                </Link>
 
                 <SignOutButton redirectUrl="/">
                   <button
@@ -61,17 +62,17 @@ export default function Header() {
               </>
             ) : (
               <>
-                <a href="/sign-in" onClick={closeMenu}>
+                <Link href="/sign-in" onClick={closeMenu}>
                   Sign in
-                </a>
+                </Link>
 
-                <a
+                <Link
                   href="/sign-up"
                   className={styles.signUpLink}
                   onClick={closeMenu}
                 >
                   Create account
-                </a>
+                </Link>
               </>
             )
           )}

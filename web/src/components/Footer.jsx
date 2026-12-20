@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -6,9 +7,9 @@ export default function Footer() {
       <div className={styles.container}>
         <div className={styles.grid}>
           <div>
-            <a href="/#home" className={styles.brand}>
+            <Link href="/#home" className={styles.brand}>
               Olive Table
-            </a>
+            </Link>
 
             <p className={styles.description}>
               Fresh flavors, warm welcomes, and great moments.
@@ -46,7 +47,7 @@ export default function Footer() {
             All rights reserved.
           </p>
 
-          <a href="/#home">Back to top</a>
+          <Link href="/#home">Back to top</Link>
         </div>
       </div>
     </footer>

@@ -1,3 +1,5 @@
+export const MAX_CART_QUANTITY = 99;
+
 export function addToCart(cart, dish) {
   const existingItem = cart.find(
     (item) => item.id === dish.id
@@ -19,6 +21,9 @@ export function removeFromCart(cart, id) {
 }
 
 export function updateQuantity(cart, id, quantity) {
+  if (!Number.isSafeInteger(quantity) || quantity > MAX_CART_QUANTITY) {
+    return cart;
+  }
   if (quantity <= 0) {
     return removeFromCart(cart, id);
   }
