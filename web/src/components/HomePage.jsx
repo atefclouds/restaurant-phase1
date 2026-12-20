@@ -4,8 +4,10 @@ import { useState } from "react";
 import { menuItems } from "@/data/menu.mjs";
 import { searchMenu } from "@/lib/menu.mjs";
 import styles from "./HomePage.module.css";
+import { useCart } from "@/components/CartProvider";
 
 export default function HomePage() {
+const { addItem } = useCart();
 const [query, setQuery] = useState("");
 const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -87,6 +89,13 @@ const dishes = searchMenu(menuItems, query).filter(
               <h3>{item.name}</h3>
               <p className={styles.description}>{item.description}</p>
               <strong className={styles.price}>{item.price} EGP</strong>
+              <button
+  type="button"
+  className={styles.addToCartButton}
+  onClick={() => addItem(item)}
+>
+  Add to Cart
+</button>
             </article>
           ))}
         </div>

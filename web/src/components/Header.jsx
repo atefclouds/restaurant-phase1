@@ -1,10 +1,12 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useCart } from "@/components/CartProvider";
 import { SignOutButton, useUser } from "@clerk/nextjs";
 import styles from "./Header.module.css";
 
 export default function Header() {
+  const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const { isLoaded, isSignedIn } = useUser();
 
@@ -38,6 +40,7 @@ export default function Header() {
           <a href="/#home" onClick={closeMenu}>Home</a>
           <a href="/#menu" onClick={closeMenu}>Menu</a>
           <a href="/#contact" onClick={closeMenu}>Contact</a>
+          <a href="/cart" onClick={closeMenu}>Cart ({count})</a>
 
           {isLoaded && (
             isSignedIn ? (
@@ -77,3 +80,4 @@ export default function Header() {
     </header>
   );
 }
+
