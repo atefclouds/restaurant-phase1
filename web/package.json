@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test"
+    "test": "node --experimental-vm-modules --test",
+    "test:e2e": "playwright test",
+    "build:worker": "opennextjs-cloudflare build",
+    "deploy:worker": "opennextjs-cloudflare deploy",
+    "db:local": "wrangler d1 migrations apply olive-table-db --local",
+    "db:remote": "wrangler d1 migrations apply olive-table-db --remote"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.10",
@@ -17,6 +22,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "1.21.2",
+    "@playwright/test": "^1.66.1",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "rclone.js": "0.6.6",

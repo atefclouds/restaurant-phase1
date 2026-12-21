@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getDB } from "@/lib/db";
 import { validateOrder } from "@/lib/orders.mjs";
+import { validateRequestKey, orderPayload, findOrderAttempt, orderReceipt } from "@/lib/order-retry.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,12 @@ export async function POST(request) {
     }
 
     let order;
+    let key;
 
     try {
       const body = await request.json();
       order = validateOrder(body);
+      key = validateRequestKey(request.headers.get("Idempotency-Key"));
     } catch (error) {
       return NextResponse.json(
         { error: error.message },
@@ -29,6 +32,14 @@ export async function POST(request) {
     }
 
     const db = await getDB();
+    const payload = orderPayload(order);
+    const replay = (saved) => saved.request_payload === payload
+      ? NextResponse.json(orderReceipt(saved), {
+          status: 200, headers: { "Cache-Control": "private, no-store" },
+        })
+      : NextResponse.json({ error: "This checkout key was already used for a different order" }, { status: 409 });
+    const existing = await findOrderAttempt(db, userId, key);
+    if (existing) return replay(existing);
     const orderId = crypto.randomUUID();
 
     const statements = [
@@ -39,16 +50,20 @@ export async function POST(request) {
           customer_name,
           phone,
           delivery_address,
-          total_amount
+          total_amount,
+          request_key,
+          request_payload
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `).bind(
         orderId,
         userId,
         order.customerName,
         order.phone,
         order.deliveryAddress,
-        order.totalAmount
+        order.totalAmount,
+        key,
+        payload
       ),
     ];
 
@@ -75,7 +90,14 @@ export async function POST(request) {
       );
     }
 
-    await db.batch(statements);
+    try {
+      await db.batch(statements);
+    } catch (error) {
+      // A concurrent request can win the unique key while this batch rolls back.
+      const saved = await findOrderAttempt(db, userId, key);
+      if (saved) return replay(saved);
+      throw error;
+    }
 
     return NextResponse.json(
       {
@@ -84,7 +106,7 @@ export async function POST(request) {
         totalAmount: order.totalAmount,
         status: "pending",
       },
-      { status: 201 }
+      { status: 201, headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
     console.error("Order creation failed:", error);
@@ -125,7 +147,15 @@ export async function GET() {
     `).bind(userId).all();
 
     const result = orders.map((order) => ({
-      ...order,
+      id: order.id,
+      user_id: order.user_id,
+      customer_name: order.customer_name,
+      phone: order.phone,
+      delivery_address: order.delivery_address,
+      total_amount: order.total_amount,
+      payment_method: order.payment_method,
+      status: order.status,
+      created_at: order.created_at,
       items: items.filter(
         (item) => item.order_id === order.id
       ),

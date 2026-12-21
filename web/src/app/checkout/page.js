@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import styles from "./checkout.module.css";
+import { getCheckoutAttempt, clearCheckoutAttempt } from "@/lib/checkout-attempt.mjs";
 
 export default function CheckoutPage() {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
   const { cart, total, clearCart } = useCart();
   const router = useRouter();
 
@@ -18,6 +19,7 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
+  const attempt = useRef(null);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -31,20 +33,23 @@ export default function CheckoutPage() {
     setError("");
 
     try {
+      const body = {
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        items: cart.map(item => ({ id: item.id, quantity: item.quantity }))
+          .sort((a, b) => a.id - b.id),
+      };
+      let storage;
+      try { storage = window.sessionStorage; } catch { /* Use the in-memory fallback. */ }
+      attempt.current = getCheckoutAttempt(storage, userId, body, attempt.current);
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Idempotency-Key": attempt.current.key,
         },
-        body: JSON.stringify({
-          customerName,
-          phone,
-          deliveryAddress,
-          items: cart.map((item) => ({
-            id: item.id,
-            quantity: item.quantity,
-          })),
-        }),
+        body: JSON.stringify(body),
       });
 
       const data = await response.json();
@@ -54,6 +59,8 @@ export default function CheckoutPage() {
       }
 
       clearCart();
+      clearCheckoutAttempt(storage, attempt.current.key);
+      attempt.current = null;
       router.push("/orders");
     } catch (error) {
       setError(error.message);

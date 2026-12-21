@@ -43,3 +43,5 @@ next-env.d.ts
 # Cloudflare
 .open-next/
 .wrangler/
+/playwright-report/
+/test-results/
