@@ -24,6 +24,8 @@
 
 POST /api/orders
 
+Required header: `Idempotency-Key: <UUID v4 for this checkout attempt>`. Reuse it only for the same user and normalized order when retrying. Generate a new UUID for a new order.
+
 Request body:
 
 ```json
@@ -140,9 +142,10 @@ Success response:
 
 | Code | Meaning |
 |---|---|
-| 200 | Successful retrieval or cancellation |
+| 200 | Successful retrieval, cancellation, or matching order replay |
 | 201 | Resource created |
 | 400 | Invalid request data |
+| 409 | Checkout key reused with different order data |
 | 401 | Authentication required |
 | 404 | Booking not found or cannot be cancelled |
 | 500 | Internal server error |
@@ -157,10 +160,10 @@ Frontend requests should use the current Clerk session. User IDs must not be sup
 
 ## Implementation Status
 
-Reviewed against main `4946017` on 21 December 2026. API routes and the D1 migration exist and are merged. Remote migration was reported in the implementation session; it was not rerun during the documentation review. The five maintained test files cover helpers, not complete route authorization or production integration. Signed-in live checks and maintained route/UI tests remain pending. Booking user interfaces are not yet integrated.
+Reviewed against main `4946017` on 21 December 2026. API routes and the D1 migration exist and are merged. Migration 0002 was applied locally and remotely during the retry implementation. The maintained API suite now covers routes, owner isolation, rollback, retries, and booking cancellation. Signed-in production checks remain pending. Booking user interfaces are not yet integrated.
 
 GET responses for private records use `Cache-Control: private, no-store`. A cancellation requires no body and checks record ID, session owner, eligible status, and future Cairo time in one SQL update. Zero changed rows returns 404.
 
-Order creation currently has no server idempotency key. A successful request retried after a lost response can create another order. Do not treat the frontend submit guard as server retry protection.
+Order POST requires an `Idempotency-Key` UUID v4 header. A matching owner/key and normalized request returns the original receipt with 200; different content using the same key returns 409. The initial save returns 201. See [retry protection](order-retries.md).
 
 Restaurant capacity and table availability management are outside the current implementation.

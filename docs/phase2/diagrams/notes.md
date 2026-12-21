@@ -20,7 +20,7 @@ Say: "The cart uses current menu data. An order keeps its own name and price sna
 
 The customer submits delivery details and item IDs with quantities. The server checks the Clerk session, validates input, and reads trusted menu prices. D1 saves the order and its items in one batch. After success, the browser clears the cart and shows the customer's orders.
 
-The sequence includes 401, 400, and storage failure paths. Each protected request checks the session. The current server has no idempotency key: retrying a successful POST can create another order. A disabled submit button alone does not prevent this case.
+The sequence includes 401, 400, and storage failure paths. Each protected request checks the session. The server uses an owner-scoped retry key and unique SQL index. A matching replay returns 200 with the saved receipt; changed content with the same key returns 409. A concurrent batch failure checks for the saved winner before returning an error. The browser retains the attempt in session storage until success.
 
 Say: "The server calculates the total and saves the whole order together."
 
@@ -36,7 +36,7 @@ Say: "A booking starts as pending. A customer can cancel only an eligible bookin
 
 D1 has three tables: orders, order_items, and bookings. order_items.order_id is a real foreign key to orders.id with cascade delete. Clerk user IDs are logical links, not local database foreign keys. Menu dishes come from a static file, not a D1 table.
 
-The ERD lists migration fields and summarizes constraints. The migration is the full source for nullability and defaults. All columns are NOT NULL except bookings.notes. Status values are pending, confirmed, completed, and cancelled. No admin status-update API exists yet.
+The ERD lists migration fields and summarizes constraints. The migration is the full source for nullability and defaults. All columns are NOT NULL except bookings.notes and the migration 0002 retry fields orders.request_key and orders.request_payload. A unique owner/key index prevents duplicate saves for the same attempt. Status values are pending, confirmed, completed, and cancelled. No admin status-update API exists yet.
 
 SQL allows an order with zero item rows; the API requires at least one. SQL checks positive quantity and guest counts; the API adds limits of 99 per item and 20 guests. Prices and totals use integer EGP.
 
@@ -46,14 +46,14 @@ Say: "D1 stores orders and bookings. Clerk stores accounts. The menu is a file."
 
 The browser runs the interface and keeps the cart in localStorage. Cloudflare Workers runs the Next.js server through OpenNext. Protected server code uses Clerk and accesses D1 through its DB binding. The server reads menu prices from bundled menu data.
 
-Actions currently runs checks. Cloudflare's Git integration handles the current deployment path. A deployment gate inside Actions is planned. D1 migrations are a separate step today. A live URL does not prove that every signed-in flow has been tested online.
+Main Actions checks and deployment succeeded in run 50734824775. The enhancement branch adds browser gating, automatic D1 migrations, and post-deploy checks. Confirm the independent Cloudflare Git integration does not publish outside the intended gate. A live URL does not prove that every signed-in flow has been tested online.
 
 Say: "Workers runs server code, Clerk checks accounts, and D1 stores records."
 
 ## Sources
 
 - [SRS draft](../srs.md): scope and FR numbers.
-- [Database migration](../../../web/migrations/0001_initial_schema.sql): columns, constraints, and indexes.
+- [Initial database migration](../../../web/migrations/0001_initial_schema.sql) and [retry migration](../../../web/migrations/0002_order_retry_keys.sql): columns, constraints, and indexes.
 - [App source](../../../web/src): pages, cart, menu, routes, and server helpers.
 - [GitHub Actions](../../../.github/workflows/ci.yml): current checks.
 

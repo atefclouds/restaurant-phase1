@@ -2,7 +2,7 @@
 
 Version: 1.0 | Updated: 21 December 2026
 
-This is the target specification. Section 9 records the implementation status; a requirement is not evidence that a feature is finished. The inspected main commit is `4946017`.
+This is the target specification. Section 9 records the implementation status; a requirement is not evidence that a feature is finished. The reviewed main commit is `021aa56`; browser/pipeline improvements are on `feature/actions-deployment` until merged.
 
 ## 1. Introduction
 
@@ -196,7 +196,9 @@ The system shall:
 
 ## 6. Database Requirements
 
-The database contains three application tables:
+The database contains three application tables. Migration 0002 adds nullable request_key/request_payload to orders and a unique index on (user_id, request_key). Existing orders retain NULL keys.
+
+Tables:
 
 - orders
 - order_items
@@ -240,7 +242,7 @@ Detailed request and response contracts are available in api.md.
 | Shopping cart | Implemented |
 | Checkout | Implemented |
 | Order history | Implemented |
-| Cloudflare D1 database | Binding and migration exist; remote migration reported earlier, not rerun in this document review |
+| Cloudflare D1 database | Binding and migrations 0001/0002 exist; 0002 applied locally and remotely successfully |
 | Booking API | Implemented |
 | Booking user interface | Not integrated in inspected main |
 | Booking management interface | Not integrated in inspected main |
@@ -252,7 +254,7 @@ Detailed request and response contracts are available in api.md.
 | Dish comparison | Not integrated in inspected main |
 | Cloudflare deployment | Public URL recorded; signed-in production flow verification still required |
 | GitHub Actions CI | Configured |
-| GitHub Actions deployment | Not configured in current CI workflow |
+| GitHub Actions deployment | Main run 50734824775 deployed successfully after CI |
 
 ## 10. Verification Evidence
 
@@ -260,9 +262,9 @@ Evidence is dated and has limits:
 
 - The earlier 21 December review recorded 73 passing unit tests and a passing lint check. This documentation edit does not rerun those checks.
 - [CI run for main](https://github.com/atefclouds/restaurant-phase1/actions/runs/50688700660) records the quality checks and build for the inspected main revision.
-- The repository has five unit-test files: menu, cart, saved cart, order validation, and booking validation. These are not a complete UI/auth/API integration suite.
-- The earlier isolated API review checked real route modules with mocked sessions and a SQLite D1 adapter. It is outside the repository and is not a maintained CI test suite.
-- The earlier public HTTP check received 401 for anonymous orders/bookings API requests. Authenticated production writes, retrieval, and cancellation still need a recorded smoke test.
+- Main now has seven Node test files, including real-route/SQLite integration and checkout attempt recovery: 88 tests passed. Seven guest/browser/health checks and two real Clerk development-session flows passed locally in separate runs on the enhancement branch. Those browser gate changes are not yet in main.
+- The maintained integration suite uses actual route source and migrations with simulated Clerk session identities and a SQLite D1 adapter. Authenticated browser tests separately use actual Clerk development sessions and local D1.
+- Latest public Chromium check: HTTP 200, six menu cards; anonymous orders/bookings APIs return 401. Main Actions test/build and deployment jobs succeeded in [run 50734824775](https://github.com/atefclouds/restaurant-phase1/actions/runs/50734824775). Signed-in production writes, retrieval, and cancellation still need a recorded smoke test.
 - Remote migration and local checkout demonstrations were reported in the earlier implementation session; this document does not claim a new run.
 
 No requirement in this specification is marked verified solely because a diagram or helper test exists.
@@ -293,10 +295,10 @@ The following rules define completion. Pending rules are target behavior, not cu
 | FR-12 Diet filter | Use explicitly maintained sample tags; selecting a tag shows matching dishes; All resets the tag filter; compose with other menu controls. Do not infer allergen safety. | Hogan; issue #26 | Tagged/untagged and combined filter tests pending |
 | FR-13 Favorites | Add/remove a dish, show favorites and an empty state, and preserve valid IDs on reload in this browser; handle invalid stored data safely. | Mohab; issue #27 | State, storage, and UI checks pending |
 | FR-14 Compare | Select up to three unique dishes; reject duplicates and a fourth dish; remove/clear selections; display price, category, and available diet tags. | Mohab; issue #28 | Limits, remove/clear, and UI checks pending |
-| FR-15 Checkout | Require session; reject empty cart, unknown/duplicate IDs, and quantities outside 1..99; validate contact/address; calculate trusted server total; save order/items atomically; show success and clear only after success; keep cart on failure. | Atef; issue #31; checkout page and orders API | orders.test.mjs covers validation; route/UI integration pending |
-| FR-16 Orders | Signed-in customer sees only their stored orders, item snapshots, quantities, total, date, and status; signed-out user cannot read records; empty history is clear. | Atef; issue #31; orders page/API | Ownership and browser flow CI tests pending |
+| FR-15 Checkout | Require session; reject empty cart, unknown/duplicate IDs, and quantities outside 1..99; validate contact/address; calculate trusted server total; save order/items atomically; show success and clear only after success; keep cart on failure. | Atef; issue #31; checkout page and orders API | orders.test.mjs and api-integration.test.mjs pass; authenticated UI retry passed locally, CI integration pending merge |
+| FR-16 Orders | Signed-in customer sees only their stored orders, item snapshots, quantities, total, date, and status; signed-out user cannot read records; empty history is clear. | Atef; issue #31; orders page/API | Maintained ownership API tests pass; real-session browser checks passed locally, browser CI gate pending merge |
 | FR-17 Booking | Require session; accept valid future Cairo date/time and 1..20 guests; validate contact and notes; save pending request; show success/error and prevent simultaneous UI submissions. | Atef API, Adham UI; #32 and #29 | bookings.test.mjs covers input; UI/integration pending |
-| FR-18 My bookings | List only own records; empty state; cancel only own future pending/confirmed booking; preserve cancelled row; show failure for past, cancelled, missing, or other-user booking. | Atef API, Adham UI; #32 and #30 | Conditional update exists; maintained integration/UI tests pending |
+| FR-18 My bookings | List only own records; empty state; cancel only own future pending/confirmed booking; preserve cancelled row; show failure for past, cancelled, missing, or other-user booking. | Atef API, Adham UI; #32 and #30 | Conditional-update API tests pass; real-session API flow passed locally; booking UI remains unimplemented |
 
 Source files are under [web/src](../../web/src) and tests under [web/tests](../../web/tests).
 
@@ -333,7 +335,7 @@ The Use Case model has User as a shared role, with Guest and Customer specializa
 - This is a course demo with sample menu/contact data. It does not take card payments or allocate actual restaurant tables.
 - A pending booking is a request, not guaranteed capacity. An administrator confirmation interface is outside scope.
 - Cart and planned favorites use this browser's storage; cross-device sync is not promised.
-- Current POST /api/orders has no server idempotency key. Retrying after a lost response can create duplicate orders. Track a fix before final acceptance; the UI guard alone is insufficient.
+- Main POST /api/orders now requires an owner-scoped UUID retry key. The original normalized form must reuse the key; changed data creates a new attempt. Same-key replay returns 200, conflicting data 409. A unique SQL index and atomic batch enforce this; see [retry rules](order-retries.md).
 - Use a real signed-in test account for production checks; do not put credentials or customer details in public evidence.
 - Booking screens and six menu additions remain unintegrated in inspected main. Diet tags must be agreed from the sample data before that feature is implemented.
 - The exact discussion slot and any extra lecture diagrams need team confirmation. The GitHub milestone date is not proof of the booked slot.

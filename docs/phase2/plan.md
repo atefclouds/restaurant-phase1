@@ -4,13 +4,13 @@ This is a work plan. Planned features are not marked as finished.
 
 ## Current state
 
-- Reviewed on 21 December 2026 against main `4946017`.
+- Reviewed on 21 December 2026 against main `021aa56`.
 - Phase 1 pages and authentication, cart, checkout, order history, D1 integration, and booking APIs exist.
 - Cart fixes PR #22, Cloudflare PR #35, and D1/checkout PR #36 are merged.
 - Six planned menu features and two booking UI features are not integrated in main. Issues #23 to #30 remain open at review time.
 - A public URL is recorded: https://olive-table.atefclouds.workers.dev. Signed-in production smoke tests still need evidence.
-- Actions currently checks code; it has no deployment job.
-- SRS and six diagrams are prepared locally on the documentation branch. Publishing via PR remains a delivery step.
+- Main Actions deployment succeeded in run 50734824775 after checks. Enhanced browser/migration/smoke gating is in review.
+- SRS and six diagrams were published through merged PR #37; retry code and tests through merged PR #39. Diagram and status updates for those changes are on the enhancement branch.
 - [Remaining work and evidence](checklist.md), [SRS](srs.md), [diagrams](diagrams/README.md), [milestone record](milestones.md).
 
 ## Backlog links
@@ -63,13 +63,13 @@ No real online payment is in this scope.
 
 ## Extra work required by the announcement
 
-- [x] SRS content prepared locally; team review and PR publication pending.
-- [x] Six design diagrams prepared locally; publication pending. Confirm any additional lecture models.
+- [x] SRS content published through PR #37; current implementation status updates in review.
+- [x] Six diagrams published through PR #37; retry/deployment updates in review. Confirm additional lecture models.
 - [ ] Backlog with owners, status, priority, estimates and real dates.
 - [ ] Milestone notes inside this repo, not only on GitHub.
 - [ ] Real Scrum meeting summaries inside this repo.
 - [ ] Tests for core functions, UI flows, authentication and data access rules.
-- [ ] Automated deployment from GitHub Actions.
+- [x] Baseline deployment from Actions verified. Enhanced browser/migration/smoke gate pending merge.
 - [ ] README with a direct live URL and complete local setup.
 - [ ] All five members ready to attend and explain their own work.
 

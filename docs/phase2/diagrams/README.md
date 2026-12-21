@@ -57,6 +57,6 @@ The diagrams describe the Phase 2 system design.
 Planned functionality must be distinguished from
 verified implementation.
 
-Updated: 21 December 2026. Booking APIs exist; booking screens are planned. Menu sort, price range, dish details, diet filter, favorites, and comparison are planned. Actions runs checks; deployment through Actions is planned.
+Updated: 21 December 2026. Booking APIs exist; booking screens are planned. Menu sort, price range, dish details, diet filter, favorites, and comparison are planned. Actions checks and deployment are verified on main. Browser gating, automated migrations, and post-deploy checks are in review.
 
 The Class Diagram is a conceptual model, not a list of JavaScript class declarations. The ERD separates actual D1 tables from Clerk users and the static menu file. These drawings document design; they do not prove that a feature is finished.
