@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node --experimental-vm-modules --test",
     "test:e2e": "playwright test",
+    "dev:e2e": "wrangler d1 migrations apply olive-table-db --local --force && next dev --port 3000",
     "build:worker": "opennextjs-cloudflare build",
     "deploy:worker": "opennextjs-cloudflare deploy",
     "db:local": "wrangler d1 migrations apply olive-table-db --local",
@@ -21,6 +22,8 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@clerk/backend": "^3.41.0",
+    "@clerk/testing": "^2.3.22",
     "@opennextjs/cloudflare": "1.21.2",
     "@playwright/test": "^1.66.1",
     "eslint": "^9",

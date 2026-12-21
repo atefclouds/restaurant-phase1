@@ -62,3 +62,10 @@ test("checkout asks a signed-out guest to sign in", async ({ page }) => {
   await expect(page.getByText("Please sign in to place your order.")).toBeVisible({ timeout: 30000 });
   await expect(page.getByRole("main").getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", /sign-in/);
 });
+
+test("health endpoint responds without authentication or private data", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ status: "ok" });
+  expect(response.headers()["cache-control"]).toBe("no-store");
+});
