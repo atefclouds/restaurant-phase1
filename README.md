@@ -4,7 +4,7 @@ CSCI313 Software Engineering: a restaurant menu, cart, authenticated checkout, a
 
 Phase 2 work is in progress. [Open the live application](https://olive-table.atefclouds.workers.dev).
 
-Cloudflare deployment exists. Signed-in production flows still need a recorded smoke test, and deployment through GitHub Actions is not configured yet.
+Cloudflare deployment through GitHub Actions succeeded in [run 50734824775](https://github.com/atefclouds/restaurant-phase1/actions/runs/50734824775). Signed-in production flows still need a recorded smoke test. Browser gating, migration automation, and post-deploy health checks are prepared on the review branch.
 
 ## Project management
 
@@ -89,15 +89,17 @@ From the `web` folder:
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
 ```
 
-The five test files cover menu search, cart helpers, safe cart storage, order validation, and booking validation. Route authorization, persistence failures, and core browser flows still need maintained integration coverage. GitHub Actions installs dependencies, runs lint and all tests, and builds the app on pushes and pull requests. The build obtains `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from a repository Actions secret; the backend secret key is not required for the CI build.
+Seven Node test files cover menu, cart, storage, validation, real API routes, ownership, retries, and transaction rollback (88 tests). Playwright adds guest/browser and real Clerk development-session flows. The expanded browser gate is pending merge into main. GitHub Actions installs dependencies, runs lint and all tests, and builds the app on pushes and pull requests. The build obtains `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from an Actions secret. Browser tests also require its matching development `CLERK_SECRET_KEY`. Authenticated tests create synthetic +clerk_test accounts, use real Clerk sessions, and clean up their local D1 rows and test accounts; they do not bypass app authentication.
 
 ## Live application
 
 [Olive Table on Cloudflare Workers](https://olive-table.atefclouds.workers.dev)
 
-Cloudflare's Git integration is the current deployment path. The Actions workflow checks code and does not deploy. A successful authenticated live test and deployment job after CI remain required; see [the checklist](docs/phase2/checklist.md).
+GitHub Actions now builds and deploys after CI. [Successful deployment](https://github.com/atefclouds/restaurant-phase1/actions/runs/50734824775). Confirm that any independent Cloudflare Git deployment path follows the intended release gate. See [deployment setup](docs/phase2/deployment.md) and [current review](docs/phase2/review-2026-12-21.md).
 
 ## Demonstration checklist
 
