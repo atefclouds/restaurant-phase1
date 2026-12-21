@@ -4,11 +4,14 @@ This is a work plan. Planned features are not marked as finished.
 
 ## Current state
 
-- Phase 1 menu, search, type filter and sign-in exist.
-- Atef added the cart in issue #19 and PR #20.
-- Cart checks and lint fixes are on `fix/phase2-cart-checks`.
-- The fixes are proposed in [PR 22](https://github.com/atefclouds/restaurant-phase1/pull/22), linked to issue 21.
-- No live app URL has been verified yet.
+- Reviewed on 21 December 2026 against main `4946017`.
+- Phase 1 pages and authentication, cart, checkout, order history, D1 integration, and booking APIs exist.
+- Cart fixes PR #22, Cloudflare PR #35, and D1/checkout PR #36 are merged.
+- Six planned menu features and two booking UI features are not integrated in main. Issues #23 to #30 remain open at review time.
+- A public URL is recorded: https://olive-table.atefclouds.workers.dev. Signed-in production smoke tests still need evidence.
+- Actions currently checks code; it has no deployment job.
+- SRS and six diagrams are prepared locally on the documentation branch. Publishing via PR remains a delivery step.
+- [Remaining work and evidence](checklist.md), [SRS](srs.md), [diagrams](diagrams/README.md), [milestone record](milestones.md).
 
 ## Backlog links
 
@@ -50,18 +53,18 @@ No real online payment is in this scope.
 
 ## Order
 
-1. Review and merge the cart and lint fixes after green CI.
-2. Create the ten feature issues on the Phase 2 milestone; link the existing cart issue.
-3. Agree on data shapes for dishes, orders and bookings before connecting their pages.
-4. Atef sets up persistent data and APIs; teammates work on their small features.
-5. Keep the SRS, diagrams and test links up to date as each feature is completed.
-6. Deploy through GitHub Actions only after checks pass; verify the live app.
+1. Publish the SRS, diagrams, updated setup, and milestone record in a documentation PR linked to #33.
+2. Implement #23..#30 on separate feature branches with individual commits and tests. Reuse the shared booking API.
+3. Maintain route/auth/data ownership tests and add browser checks for the integrated flows.
+4. Fix the order retry duplication risk and verify error recovery.
+5. Configure Actions deployment after CI, then verify the live signed-in flows.
+6. Update the board with real status, dates, priorities, and estimates; record real Scrum meetings.
 7. Rehearse: each member shows two features and their own commits and PRs.
 
 ## Extra work required by the announcement
 
-- [ ] Full SRS with scope, actors, functional and quality requirements and acceptance rules.
-- [ ] Use Case, Sequence and Class diagrams, plus other models required in lectures.
+- [x] SRS content prepared locally; team review and PR publication pending.
+- [x] Six design diagrams prepared locally; publication pending. Confirm any additional lecture models.
 - [ ] Backlog with owners, status, priority, estimates and real dates.
 - [ ] Milestone notes inside this repo, not only on GitHub.
 - [ ] Real Scrum meeting summaries inside this repo.

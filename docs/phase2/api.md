@@ -157,6 +157,10 @@ Frontend requests should use the current Clerk session. User IDs must not be sup
 
 ## Implementation Status
 
-API implementation completed locally. Full integration testing, authorization testing and production database migration remain pending.
+Reviewed against main `4946017` on 21 December 2026. API routes and the D1 migration exist and are merged. Remote migration was reported in the implementation session; it was not rerun during the documentation review. The five maintained test files cover helpers, not complete route authorization or production integration. Signed-in live checks and maintained route/UI tests remain pending. Booking user interfaces are not yet integrated.
+
+GET responses for private records use `Cache-Control: private, no-store`. A cancellation requires no body and checks record ID, session owner, eligible status, and future Cairo time in one SQL update. Zero changed rows returns 404.
+
+Order creation currently has no server idempotency key. A successful request retried after a lost response can create another order. Do not treat the frontend submit guard as server retry protection.
 
 Restaurant capacity and table availability management are outside the current implementation.
