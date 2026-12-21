@@ -1,8 +1,10 @@
 # Olive Table Restaurant
 
-CSCI313 Software Engineering: a working restaurant menu and authenticated account demo.
+CSCI313 Software Engineering: a restaurant menu, cart, authenticated checkout, and saved orders demo.
 
-Phase 2 work is in progress. Live deployment is not configured yet.
+Phase 2 work is in progress. [Open the live application](https://olive-table.atefclouds.workers.dev).
+
+Cloudflare deployment exists. Signed-in production flows still need a recorded smoke test, and deployment through GitHub Actions is not configured yet.
 
 ## Project management
 
@@ -11,6 +13,11 @@ Phase 2 work is in progress. Live deployment is not configured yet.
 - [Phase 1 milestone](https://github.com/yassine-exe/restaurant-phase1/milestone/1)
 - [Requirements](docs/requirements.md)
 - [Phase 2 work plan](docs/phase2/plan.md)
+- [Software Requirements Specification](docs/phase2/srs.md)
+- [Design diagrams](docs/phase2/diagrams/README.md)
+- [API contracts](docs/phase2/api.md)
+- [Remaining Phase 2 work](docs/phase2/checklist.md)
+- [Milestone record](docs/phase2/milestones.md)
 - [Cart rules and checks](docs/phase2/cart.md)
 - [Phase 2 milestone](https://github.com/atefclouds/restaurant-phase1/milestone/2)
 
@@ -22,6 +29,11 @@ Phase 2 work is in progress. Live deployment is not configured yet.
 - Contact footer with phone/email links and opening hours.
 - Sign-up, sign-in, sign-out, and an account page protected by a server-side session check.
 - Shopping cart with add/remove, quantities, totals, header count and browser storage.
+- Authenticated cash-on-delivery checkout with trusted server prices and atomic order/item storage.
+- Personal saved order history backed by Cloudflare D1.
+- Booking create/list/cancel APIs with session ownership checks and future Cairo time validation.
+
+Booking screens, price sort, price range, dish details, diet filter, favorites, and comparison are planned; they are not integrated in the inspected main revision. See the [feature plan](docs/phase2/plan.md).
 
 Menu prices, contact details, and opening hours are sample data for the demo.
 
@@ -33,7 +45,9 @@ Menu prices, contact details, and opening hours are sample data for the demo.
 | Hogan | [AdhamNady](https://github.com/AdhamNady) | Homepage, menu UI, category filter |
 | Mohab | [MohabSalama823](https://github.com/MohabSalama823) | Header, navigation, mobile menu |
 | Adham | [domamagdy13-ops](https://github.com/domamagdy13-ops) | Footer, contact links, opening hours |
-| Atef | [atefclouds](https://github.com/atefclouds) | Authentication, protected account page, authentication integration |
+| Atef | [atefclouds](https://github.com/atefclouds) | Authentication, cart, checkout/orders, D1, booking APIs, Cloudflare integration |
+
+The first four rows describe the Phase 1 implementation. Their two-feature Phase 2 assignments and current status are in the [work plan](docs/phase2/plan.md). Assignments are not completed contributions.
 
 ## Run locally
 
@@ -44,7 +58,7 @@ git clone https://github.com/atefclouds/restaurant-phase1.git
 cd restaurant-phase1/web
 npm.cmd ci
 ```
-Create `web/.env.local` with the team development authentication configuration:
+While inside `web`, create `.env.local` with the team development authentication configuration:
 
 ```env
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
@@ -54,13 +68,18 @@ CLERK_SECRET_KEY=YOUR_SECRET_KEY
 Get the values privately from the team lead. This file is ignored by Git.
 Keep actual keys out of commits and issues.
 
-Start the application from the `web` folder:
+Prepare the local D1 database, then start the application from the `web` folder:
 
 ```powershell
+npx.cmd wrangler d1 migrations apply olive-table-db --local
 npm.cmd run dev
 ```
 
 Open the `Local` URL printed by the server. Authentication requires internet access.
+
+OpenNext initializes the local Cloudflare bindings from `next.config.mjs` and `wrangler.jsonc`. The `--local` migration creates local development tables; it does not modify the production database. Keep the same local Wrangler state for later development sessions. Without migrated local tables, order and booking requests can fail.
+
+For the Cloudflare runtime, OpenNext builds `.open-next` and Wrangler uses the `DB` binding. The hosting configuration and versioned SQL migration are committed; Clerk secrets belong in local/hosting secret configuration, not in tracked files.
 
 ## Checks and CI
 
@@ -72,11 +91,13 @@ npm.cmd test
 npm.cmd run build
 ```
 
-The tests cover menu search, cart helpers and safe cart storage. GitHub Actions installs dependencies, runs lint and all tests, and builds the app on pushes and pull requests. The build obtains `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from a repository Actions secret; the backend secret key is not required for the CI build.
+The five test files cover menu search, cart helpers, safe cart storage, order validation, and booking validation. Route authorization, persistence failures, and core browser flows still need maintained integration coverage. GitHub Actions installs dependencies, runs lint and all tests, and builds the app on pushes and pull requests. The build obtains `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from a repository Actions secret; the backend secret key is not required for the CI build.
 
 ## Live application
 
-Not deployed yet. Add the direct public URL here after deployment and a live smoke test. The current workflow checks code; it does not deploy.
+[Olive Table on Cloudflare Workers](https://olive-table.atefclouds.workers.dev)
+
+Cloudflare's Git integration is the current deployment path. The Actions workflow checks code and does not deploy. A successful authenticated live test and deployment job after CI remain required; see [the checklist](docs/phase2/checklist.md).
 
 ## Demonstration checklist
 
@@ -86,5 +107,8 @@ Not deployed yet. Add the direct public URL here after deployment and a live smo
 4. Create or sign into a test account, show its account information, then sign out.
 5. Show the board, assignees, dates, priorities, estimates, and milestone.
 6. Show each member's commits and pull requests, the [reported test-script bug](https://github.com/yassine-exe/restaurant-phase1/issues/4), and the [CI runs](https://github.com/yassine-exe/restaurant-phase1/actions).
+7. Add cart items, place a test cash order, reload My Orders, and explain server prices and ownership checks.
+8. Demonstrate each completed Phase 2 team feature. Show booking screens only after they are integrated; the APIs exist today.
+9. Show the SRS, diagrams, real Scrum summaries, milestone records, and successful Actions deployment when completed.
 
 [PR #5](https://github.com/yassine-exe/restaurant-phase1/pull/5) is an example of a code review recorded before merging.
